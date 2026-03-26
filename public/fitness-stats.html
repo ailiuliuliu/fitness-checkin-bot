@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健身打卡统计面板</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .stat-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            color: #666;
+        }
+
+        .leaderboard {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeInUp 1s ease;
+        }
+
+        .leaderboard h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            text-align: center;
+        }
+
+        .week-selector {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .week-selector select {
+            padding: 10px 20px;
+            font-size: 1em;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .week-selector select:hover {
+            border-color: #764ba2;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .leaderboard-list {
+            list-style: none;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            animation: slideInLeft 0.5s ease;
+        }
+
+        .leaderboard-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .leaderboard-item.rank-1 {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+        }
+
+        .leaderboard-item.rank-2 {
+            background: linear-gradient(135deg, #C0C0C0 0%, #A8A8A8 100%);
+        }
+
+        .leaderboard-item.rank-3 {
+            background: linear-gradient(135deg, #CD7F32 0%, #B8860B 100%);
+        }
+
+        .rank {
+            font-size: 2em;
+            font-weight: bold;
+            margin-right: 20px;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .user-details {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .workout-count {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-left: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: #e74c3c;
+            font-size: 1.2em;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .refresh-btn {
+            display: block;
+            margin: 30px auto 0;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .refresh-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .refresh-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💪 健身打卡统计</h1>
+            <p>坚持锻炼，健康生活</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-value" id="totalUsers">-</div>
+                <div class="stat-label">参与人数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏃</div>
+                <div class="stat-value" id="totalWorkouts">-</div>
+                <div class="stat-label">总打卡次数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🔥</div>
+                <div class="stat-value" id="avgWorkouts">-</div>
+                <div class="stat-label">人均打卡</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-value" id="champion">-</div>
+                <div class="stat-label">本周冠军</div>
+            </div>
+        </div>
+
+        <div class="leaderboard">
+            <h2>🏅 本周排行榜</h2>
+            
+            <div class="week-selector">
+                <label for="weekSelect">选择周次：</label>
+                <select id="weekSelect">
+                    <!-- 动态生成最近4周 -->
+                </select>
+            </div>
+
+            <div id="leaderboardContent">
+                <div class="loading">加载中...</div>
+            </div>
+
+            <button class="refresh-btn" onclick="loadData()">🔄 刷新数据</button>
+        </div>
+    </div>
+
+    <script>
+        // API配置
+        const API_BASE = '/api';
+
+        // 生成周次选择器
+        function generateWeekOptions() {
+            const select = document.getElementById('weekSelect');
+            const now = new Date();
+            
+            for (let i = 0; i < 4; i++) {
+                const date = new Date(now.getTime() - i * 7 * 24 * 60 * 60 * 1000);
+                const week = getWeekNumber(date);
+                const option = document.createElement('option');
+                option.value = week;
+                option.textContent = `${week} ${i === 0 ? '(本周)' : ''}`;
+                if (i === 0) option.selected = true;
+                select.appendChild(option);
+            }
+        }
+
+        // 获取周次标识
+        function getWeekNumber(date) {
+            const onejan = new Date(date.getFullYear(), 0, 1);
+            const weekNum = Math.ceil((((date - onejan) / 86400000) + onejan.getDay() + 1) / 7);
+            return `${date.getFullYear()}-W${weekNum.toString().padStart(2, '0')}`;
+        }
+
+        // 加载数据
+        async function loadData() {
+            const week = document.getElementById('weekSelect').value;
+            const content = document.getElementById('leaderboardContent');
+            
+            content.innerHTML = '<div class="loading">加载中...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/stats?week=${week}`);
+                const data = await response.json();
+
+                if (data.error) {
+                    content.innerHTML = `<div class="error">${data.error}</div>`;
+                    return;
+                }
+
+                // 更新统计卡片
+                document.getElementById('totalUsers').textContent = data.totalUsers;
+                document.getElementById('totalWorkouts').textContent = data.totalWorkouts;
+                document.getElementById('avgWorkouts').textContent = data.avgWorkouts.toFixed(1);
+                document.getElementById('champion').textContent = data.champion || '-';
+
+                // 渲染排行榜
+                if (data.leaderboard.length === 0) {
+                    content.innerHTML = '<div class="loading">本周暂无打卡记录</div>';
+                    return;
+                }
+
+                const list = document.createElement('ul');
+                list.className = 'leaderboard-list';
+
+                data.leaderboard.forEach((user, index) => {
+                    const item = document.createElement('li');
+                    item.className = `leaderboard-item rank-${index + 1}`;
+                    
+                    const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`;
+                    
+                    item.innerHTML = `
+                        <div class="rank">${medal}</div>
+                        <div class="user-info">
+                            <div class="user-name">${user.userName}</div>
+                            <div class="user-details">${user.activities.join(', ')}</div>
+                        </div>
+                        <div class="workout-count">${user.count}次</div>
+                    `;
+                    
+                    list.appendChild(item);
+                });
+
+                content.innerHTML = '';
+                content.appendChild(list);
+
+            } catch (error) {
+                console.error('加载数据失败:', error);
+                content.innerHTML = '<div class="error">加载失败，请稍后重试</div>';
+            }
+        }
+
+        // 初始化
+        generateWeekOptions();
+        loadData();
+
+        // 周次变化时重新加载
+        document.getElementById('weekSelect').addEventListener('change', loadData);
+
+        // 自动刷新（每5分钟）
+        setInterval(loadData, 5 * 60 * 1000);
+    </script>
+</body>
+</html>

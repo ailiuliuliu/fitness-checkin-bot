@@ -1,0 +1,17 @@
+{
+  "name": "kim-soul-master",
+  "version": "1.0.0",
+  "description": "心灵大宗师 - Kim群聊互动机器人",
+  "main": "api/webhook.js",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "@vercel/kv": "^1.0.1",
+    "node-fetch": "^2.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
